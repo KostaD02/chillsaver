@@ -12,6 +12,7 @@ pub mod pose;
 pub mod props;
 pub mod sky;
 pub mod stone;
+pub mod water;
 pub mod weather;
 pub mod wind;
 pub mod winter;
