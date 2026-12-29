@@ -175,9 +175,6 @@ impl App {
             self.auto_count += 1;
             self.next_auto = self.time + self.weather_seconds();
             self.weather = self.season().next(self.weather, self.roll(1));
-            if self.auto_count.is_multiple_of(4) {
-                self.scene = (self.scene + 1) % self.scenes.len();
-            }
         }
 
         let env = Env::new(self.hour as f32, (self.time % ANIMATION_WRAP) as f32, self.weather);
@@ -301,6 +298,8 @@ mod tests {
                 }
             }
             assert!((11..=24).contains(&changes));
+            // the scene is only ever changed by hand
+            assert_eq!(app.scene, 0);
         }
     }
 
