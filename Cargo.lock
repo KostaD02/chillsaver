@@ -59,6 +59,13 @@ name = "chillsaver-core"
 version = "0.1.0"
 
 [[package]]
+name = "chillsaver-web"
+version = "0.1.0"
+dependencies = [
+ "chillsaver-core",
+]
+
+[[package]]
 name = "chrono"
 version = "0.4.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
