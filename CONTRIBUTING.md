@@ -78,6 +78,7 @@ pnpm test
 ```
 
 CI runs format check, lint, tests and the web build on every PR.
+Every PR also gets its own preview of the web version, the link is in the comment on the PR, and `main` is published to the [live demo](https://kostad02.github.io/chillsaver/).
 
 ## Keep in mind
 

@@ -10,6 +10,8 @@
   <a href="CONTRIBUTING.md">Contributing Guidelines</a>
   ·
   <a href="https://github.com/KostaD02/chillsaver/issues">Submit an Issue</a>
+  ·
+  <a href="https://kostad02.github.io/chillsaver/">Live demo</a>
   <br>
 </p>
 
@@ -102,7 +104,9 @@ cargo run --release -p chillsaver
 
 ### Browser
 
-Build the page:
+The latest version is live at [kostad02.github.io/chillsaver](https://kostad02.github.io/chillsaver/).
+
+To build the page yourself:
 
 ```
 cargo web
