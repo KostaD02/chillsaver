@@ -3,6 +3,7 @@ use crate::canvas::Canvas;
 use crate::env::Env;
 
 mod ds_1_firelink_shrine;
+mod forest;
 mod lake;
 mod mountain;
 mod old_town;
@@ -60,6 +61,7 @@ pub fn all() -> Vec<Box<dyn Scene>> {
         Box::new(lake::Lake::default()),
         Box::new(mountain::Mountain::default()),
         Box::new(old_town::OldTown::default()),
+        Box::new(forest::Forest::default()),
     ]
 }
 
