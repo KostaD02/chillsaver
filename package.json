@@ -1,0 +1,33 @@
+{
+  "name": "chillsaver",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Konstantine Datunishvili",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "prepare": "husky",
+    "start": "cargo run --release -p chillsaver",
+    "build": "cargo web",
+    "test": "cargo test --workspace",
+    "lint": "cargo clippy --workspace --all-targets -- -D warnings",
+    "format": "cargo fmt --all && prettier --write .",
+    "format:check": "cargo fmt --all -- --check && prettier --check .",
+    "pictures": "cargo pictures"
+  },
+  "lint-staged": {
+    "*.rs": [
+      "rustfmt --edition 2024"
+    ],
+    "*.{js,mjs,json,md,yml,yaml,html,css}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.8",
+    "prettier": "~3.8.3"
+  }
+}
