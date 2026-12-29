@@ -110,13 +110,19 @@ cargo run --release -p chillsaver
 
 The latest version is live at [kostad02.github.io/chillsaver](https://kostad02.github.io/chillsaver/).
 
+The built page is also on npm as [`@kostad/chillsaver`](https://www.npmjs.com/package/@kostad/chillsaver), ready to be hosted:
+
+```
+npm install @kostad/chillsaver
+```
+
 To build the page yourself:
 
 ```
 cargo web
 ```
 
-That was it, the `dist/` folder is the whole site.
+Either way, the `dist/` folder is the whole site.
 Serve it with any static server, for example:
 
 ```

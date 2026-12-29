@@ -1,9 +1,32 @@
 {
-  "name": "chillsaver",
-  "version": "0.1.0",
+  "name": "@kostad/chillsaver",
+  "version": "0.0.0",
+  "description": "Animated pixel-art screensaver for the browser, built to be served as it is",
+  "keywords": [
+    "screensaver",
+    "pixel-art",
+    "webassembly",
+    "wasm",
+    "webgl",
+    "rust"
+  ],
+  "homepage": "https://kostad02.github.io/chillsaver/",
+  "bugs": {
+    "url": "https://github.com/KostaD02/chillsaver/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KostaD02/chillsaver.git"
+  },
   "license": "MIT",
   "author": "Konstantine Datunishvili",
-  "private": true,
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "packageManager": "pnpm@12.18.0",
   "scripts": {
     "prepare": "husky",
@@ -26,8 +49,66 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@release-it/bumper": "^8.0.1",
+    "@release-it/conventional-changelog": "^12.0.2",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.8",
-    "prettier": "~3.8.3"
+    "prettier": "~3.8.3",
+    "release-it": "^21.3.0"
+  },
+  "release-it": {
+    "git": {
+      "commitMessage": "chore: release v${version}",
+      "tagName": "v${version}",
+      "requireBranch": "main"
+    },
+    "github": {
+      "release": false
+    },
+    "npm": {
+      "publish": true
+    },
+    "hooks": {
+      "before:init": [
+        "pnpm run lint",
+        "pnpm run test"
+      ],
+      "after:bump": [
+        "cargo update --workspace",
+        "pnpm run build"
+      ]
+    },
+    "plugins": {
+      "@release-it/bumper": {
+        "out": {
+          "file": "Cargo.toml",
+          "path": "workspace.package.version"
+        }
+      },
+      "@release-it/conventional-changelog": {
+        "infile": "CHANGELOG.md",
+        "preset": {
+          "name": "conventionalcommits",
+          "types": [
+            {
+              "type": "feat",
+              "section": "Features"
+            },
+            {
+              "type": "fix",
+              "section": "Bug Fixes"
+            },
+            {
+              "type": "docs",
+              "section": "Documentations"
+            },
+            {
+              "type": "refactor",
+              "section": "Refactors"
+            }
+          ]
+        }
+      }
+    }
   }
 }
