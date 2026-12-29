@@ -22,7 +22,7 @@ USAGE: chillsaver [options]
                       --set company=solaire --set hide=crow --set bonfire=low
   --list              print every scene with its objects and options
   --fps <n>           frames per second (default 30)
-  --manual            do not rotate weather and scenes automatically
+  --manual            do not change the weather automatically
   --reset             forget what was kept from the last run and start fresh
   --saver             exit on any key
   --256               force 256-color output
@@ -38,7 +38,7 @@ KEYS
   w / W           weather      up/down  time +/-15 min; hold for 30, then 60
   l               live: the time of day follows your real clock (or click LIVE)
   a               auto: the weather changes by itself every 5-10 min to suit the
-                  season, and the scene after every 4th change (w turns it off)
+                  season (w turns it off)
   space           pause time   + -  speed           h  pin hud
   m               ascii mode   z x  scale down/up
   c v b g j k u i o  cycle the options of a scene (shift goes back)

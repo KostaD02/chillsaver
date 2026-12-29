@@ -1,7 +1,7 @@
 <h1 align="center">Chillsaver</h1>
 
 <p align="center">
-  <img src="./docs/lake.png" alt="chillsaver-lake-scene" width="720px"/>
+  <img src="./docs/old-town.png" alt="chillsaver-old-town-scene" width="720px"/>
   <br>
   <em>animated pixel-art screensaver for the terminal and the browser.</em>
 </p>
@@ -64,19 +64,23 @@ Leave it on a second monitor, in a terminal tab or on an old tablet and chill.
 
 ## Preview
 
-![Lake](./docs/lake.png)
+![Old Town](./docs/old-town.png)
 
 <details>
 <summary><strong>More scenes</strong></summary>
 <br>
 
-|             Mountain             |             Old Town             |
-| :------------------------------: | :------------------------------: |
-| ![Mountain](./docs/mountain.png) | ![Old Town](./docs/old-town.png) |
+|           Lake           |             Mountain             |
+| :----------------------: | :------------------------------: |
+| ![Lake](./docs/lake.png) | ![Mountain](./docs/mountain.png) |
 
 |            Forest            |                Firelink Shrine                 |
 | :--------------------------: | :--------------------------------------------: |
 | ![Forest](./docs/forest.png) | ![Firelink Shrine](./docs/firelink-shrine.png) |
+
+|                Old Town at night                |
+| :---------------------------------------------: |
+| ![Old Town at night](./docs/old-town-night.png) |
 
 </details>
 
