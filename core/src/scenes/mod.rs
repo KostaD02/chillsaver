@@ -5,6 +5,7 @@ use crate::env::Env;
 mod ds_1_firelink_shrine;
 mod lake;
 mod mountain;
+mod old_town;
 
 // * a named setting of a scene with a fixed list of choices, e.g. who sits in a seat
 pub struct SceneOption {
@@ -58,6 +59,7 @@ pub fn all() -> Vec<Box<dyn Scene>> {
         Box::new(ds_1_firelink_shrine::FirelinkShrine::default()),
         Box::new(lake::Lake::default()),
         Box::new(mountain::Mountain::default()),
+        Box::new(old_town::OldTown::default()),
     ]
 }
 
