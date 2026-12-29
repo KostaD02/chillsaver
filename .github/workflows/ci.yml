@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  format:
+    uses: KostaD02/ci/.github/workflows/node-run.yml@v1
+    with:
+      name: Format
+      run: pnpm run format:check
+
+  lint:
+    uses: KostaD02/ci/.github/workflows/node-run.yml@v1
+    with:
+      name: Lint
+      run: pnpm run lint
+
+  test:
+    uses: KostaD02/ci/.github/workflows/node-run.yml@v1
+    with:
+      name: Test
+      run: pnpm run test
+
+  build:
+    needs: [lint]
+    uses: KostaD02/ci/.github/workflows/node-build.yml@v1
+    with:
+      run: pnpm run build
+
+  artifact:
+    if: github.event_name == 'pull_request'
+    needs: [build]
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: KostaD02/ci/.github/workflows/pr-artifact.yml@v1
+    with:
+      internal-artifact: ${{ needs.build.outputs.artifact }}
+      prefix: Chillsaver
+      title: '✅ Build artifacts'
+      size-table: files
+      footer: |
+        ## 🧪 Try it
+
+        Unzip the artifact and serve the folder with any static server, for example `npx serve`.
