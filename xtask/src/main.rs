@@ -42,7 +42,7 @@ fn web() -> io::Result<()> {
         root().join("web/index.html"),
         root().join("web/main.js"),
         // the picture shown when the page is shared, the same one the README opens with
-        root().join("docs/lake.png"),
+        root().join("docs/old-town.png"),
         root().join("web/favicon.ico"),
         target.join(TARGET).join("release/chillsaver_web.wasm"),
     ];
