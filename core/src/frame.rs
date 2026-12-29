@@ -9,6 +9,10 @@ pub mod glyph {
     pub const MEDIUM: u8 = 5;
     pub const DARK: u8 = 6;
     pub const DOT: u8 = 7;
+    pub const LEFT: u8 = 8;
+    pub const RIGHT: u8 = 9;
+    pub const UP: u8 = 10;
+    pub const DOWN: u8 = 11;
 }
 
 pub fn glyph_char(code: u8) -> char {
@@ -20,8 +24,24 @@ pub fn glyph_char(code: u8) -> char {
         glyph::MEDIUM => '▒',
         glyph::DARK => '▓',
         glyph::DOT => '·',
+        glyph::LEFT => '←',
+        glyph::RIGHT => '→',
+        glyph::UP => '↑',
+        glyph::DOWN => '↓',
         33..=126 => code as char,
         _ => ' ',
+    }
+}
+
+// * the code a character of a text is written with: an arrow or plain ASCII, anything else is a space
+fn glyph_code(character: char) -> u8 {
+    match character {
+        '←' => glyph::LEFT,
+        '→' => glyph::RIGHT,
+        '↑' => glyph::UP,
+        '↓' => glyph::DOWN,
+        '!'..='~' => character as u8,
+        _ => b' ',
     }
 }
 
@@ -111,11 +131,14 @@ impl Frame {
         }
     }
 
+    // * writes one cell for each character and returns the column after the last
     pub fn text(&mut self, x: i32, y: i32, text: &str, foreground: Rgb) -> i32 {
-        for (i, byte) in text.bytes().enumerate() {
-            self.put(x + i as i32, y, byte, foreground);
+        let mut column = x;
+        for character in text.chars() {
+            self.put(column, y, glyph_code(character), foreground);
+            column += 1;
         }
-        x + text.len() as i32
+        column
     }
 
     pub fn sprite(&mut self, x: i32, y: i32, rows: &[&str], foreground: Rgb) {

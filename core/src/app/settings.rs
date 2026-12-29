@@ -108,6 +108,74 @@ impl App {
         Ok(())
     }
 
+    // * everything that differs from a fresh start, one `key=value` to a line, for a front end to keep between runs
+    // * the lines of a scene follow its name; the scene on show comes last, so it is the one left open
+    // ? the hour and the pause are left out: every start is at the real time, and a speed that was picked goes on from there
+    pub fn settings(&self) -> String {
+        let mut lines: Vec<(&str, String)> = Vec::new();
+        if let Some(season) = self.season {
+            lines.push(("season", season.name().into()));
+        }
+        if !self.auto {
+            lines.push(("auto", "off".into()));
+            lines.push(("weather", self.weather.name().into()));
+        }
+        if !self.live && self.speed != 1.0 {
+            lines.push(("speed", self.speed.to_string()));
+        }
+        if self.scale != 1 {
+            lines.push(("scale", self.scale.to_string()));
+        }
+        for (key, on) in [("ascii", self.ascii), ("hud", self.hud_pinned)] {
+            if on {
+                lines.push((key, "on".into()));
+            }
+        }
+        for (i, scene) in self.scenes.iter().enumerate() {
+            let hidden: Vec<&str> = scene
+                .objects()
+                .iter()
+                .enumerate()
+                .filter(|(object, _)| self.visible[i] >> object & 1 == 0)
+                .map(|(_, name)| *name)
+                .collect();
+            let changed: Vec<(&str, String)> = scene
+                .options()
+                .iter()
+                .zip(&self.options[i])
+                .filter(|(option, choice)| option.default != **choice)
+                .map(|(option, choice)| (option.id, option.choices[*choice].into()))
+                .collect();
+            if hidden.is_empty() && changed.is_empty() {
+                continue;
+            }
+            lines.push(("scene", scene.name().into()));
+            if !hidden.is_empty() {
+                lines.push(("hide", hidden.join(",")));
+            }
+            lines.extend(changed);
+        }
+        lines.push(("scene", self.scenes[self.scene].name().into()));
+        lines.iter().map(|(key, value)| format!("{key}={value}\n")).collect()
+    }
+
+    // * takes back what `settings` wrote; a line that no longer means anything is skipped
+    pub fn restore(&mut self, text: &str) {
+        let first = self.scene;
+        // the lines after a scene belong to it, so they go with a scene that is no longer there
+        let mut known = true;
+        for (key, value) in text.lines().filter_map(|line| line.split_once('=')) {
+            if key.trim().eq_ignore_ascii_case("scene") {
+                known = self.set(key, value).is_ok();
+            } else if known {
+                _ = self.set(key, value);
+            }
+        }
+        if !known {
+            self.scene = first;
+        }
+    }
+
     // * every scene with its objects and options, for --list
     pub fn describe(&self) -> String {
         let mut out = String::new();
@@ -156,6 +224,7 @@ pub fn parse_time(text: &str) -> Option<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::Key;
 
     #[test]
     fn settings_by_name() {
@@ -171,5 +240,46 @@ mod tests {
         assert!(app.set("company", "dragon").is_err());
         assert!(app.set("nonsense", "1").is_err());
         assert!(app.set("speed", "nan").is_err());
+    }
+
+    #[test]
+    fn settings_come_back_after_a_restart() {
+        let mut app = App::new(80, 24);
+        assert_eq!(app.settings(), "scene=Firelink Shrine\n");
+        for key in ["b", "7", "n", "n", "n", "3", "9", "v", "v", "w", "x", "m", "h", " "] {
+            app.key(Key::Char(key.chars().next().unwrap()));
+        }
+        app.set("time", "21:30").unwrap();
+        app.key(Key::Char('+'));
+        app.key(Key::Char('+'));
+        app.set("season", "autumn").unwrap();
+        let kept = app.settings();
+        assert_eq!(
+            kept,
+            "season=Autumn\nauto=off\nweather=Cloudy\nspeed=4\nscale=2\nascii=on\nhud=on\n\
+             scene=Firelink Shrine\nhide=Crow\nbonfire=Low\n\
+             scene=Old Town\nhide=Tower,Plants\nwind=Still\nscene=Old Town\n"
+        );
+
+        let mut again = App::new(80, 24);
+        again.restore(&kept);
+        assert_eq!(again.settings(), kept);
+        assert_eq!(again.scene_names()[again.scene], "Old Town");
+        // the hour set by hand and the pause stay behind, the speed goes on from the hour it is now
+        assert_eq!(
+            (again.hour, again.speed, again.paused, again.auto),
+            (12.0, 4.0, false, false)
+        );
+        assert_eq!(again.visible[again.scene] & 0b1_0000_0100, 0);
+    }
+
+    #[test]
+    fn a_scene_that_is_gone_takes_its_lines_with_it() {
+        let mut app = App::new(80, 24);
+        app.restore("scale=3\nscene=Atlantis\nhide=Ruins\nwind=Still\nscene=Lake\nangler=Boat\nscene=Atlantis\n");
+        assert_eq!(
+            app.settings(),
+            "scale=3\nscene=Lake\nangler=Boat\nscene=Firelink Shrine\n"
+        );
     }
 }

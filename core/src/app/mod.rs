@@ -54,6 +54,8 @@ pub struct App {
     pub extra_help: &'static str,
     // * a touch screen with no keys: the controls are laid out as buttons
     pub touch: bool,
+    // * empty cells kept around the controls: columns at each side, rows above and below
+    pub padding: (i32, i32),
     pub ascii: bool,
     pub scale: i32,
     pub canvas: Canvas,
@@ -100,6 +102,7 @@ impl App {
             hud_pinned: false,
             extra_help: "q quit",
             touch: false,
+            padding: (0, 0),
             ascii: false,
             scale: 1,
             canvas: Canvas::default(),

@@ -54,6 +54,7 @@ Leave it on a second monitor, in a terminal tab or on an old tablet and chill.
 - **Seasons** - picked from the current month, or set by hand
 - **Living scenes** - people, animals, fire, wind, water with reflections and windows that light up in the evening
 - **Customizable** - hide or show any object of a scene and switch its options
+- **Remembers** - what you change is kept for the next time, in the browser and in the terminal
 - **Terminal and browser** - the same engine draws both
 - **Touch support** - on a phone or tablet the controls show up as buttons, swipe to change the scene
 - **Text mode** - draw the scene with ASCII characters
@@ -163,6 +164,13 @@ Available settings: `scene`, `weather` (clear, cloudy, rain, storm, snow, fog), 
 
 > [!TIP]
 > `--list` prints every scene with its objects and options, `--help` prints the rest of the flags.
+
+What you change is kept for the next start: the scene, hidden objects, options, weather and the rest.
+The time of day is not kept, every start is at the real time. A speed you picked is kept and goes on from there.
+The browser keeps it in local storage (`kd-chillsaver-settings`), the terminal in a small file (`%APPDATA%\chillsaver\settings.txt` on Windows, `~/.config/chillsaver/settings.txt` elsewhere).
+Flags and the address still win over what was kept.
+
+To start fresh use `--reset` in the terminal or add `?reset` to the address.
 
 ### Scenes
 

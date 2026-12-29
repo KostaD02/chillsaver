@@ -1,6 +1,7 @@
 # Security Policy
 
-Chillsaver is a screensaver, it has no accounts, it stores nothing and it sends nothing anywhere.
+Chillsaver is a screensaver, it has no accounts and it sends nothing anywhere.
+The only thing it stores is your settings, on your own device: the web version in the local storage of the browser, the terminal version in a small file in your config folder.
 The web version is a static page that loads one WebAssembly file from the same folder, the terminal version only reads the keyboard and the clock.
 
 ## Supported versions
