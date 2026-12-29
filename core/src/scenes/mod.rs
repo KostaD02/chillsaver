@@ -3,6 +3,7 @@ use crate::canvas::Canvas;
 use crate::env::Env;
 
 mod ds_1_firelink_shrine;
+mod lake;
 
 // * a named setting of a scene with a fixed list of choices, e.g. who sits in a seat
 pub struct SceneOption {
@@ -52,7 +53,10 @@ pub trait Scene: Send {
 }
 
 pub fn all() -> Vec<Box<dyn Scene>> {
-    vec![Box::new(ds_1_firelink_shrine::FirelinkShrine::default())]
+    vec![
+        Box::new(ds_1_firelink_shrine::FirelinkShrine::default()),
+        Box::new(lake::Lake::default()),
+    ]
 }
 
 // * helpers for the scene tests: one frame of a scene, and how many pixels differ between two
