@@ -126,10 +126,10 @@ Either way, the `dist/` folder is the whole site.
 Serve it with any static server, for example:
 
 ```
-python -m http.server -d dist
+npx serve dist
 ```
 
-Then open [http://localhost:8000](http://localhost:8000).
+Then open [http://localhost:3000](http://localhost:3000).
 
 > [!NOTE]
 > Opening `dist/index.html` directly from the disk will not work, browsers load WebAssembly only over `http(s)`.
@@ -171,7 +171,7 @@ cargo run --release -p chillsaver -- --scene lake --time 21:30 --weather clear -
 In the browser use the address:
 
 ```
-http://localhost:8000/?scene=lake&time=21:30&weather=clear&angler=boat
+http://localhost:3000/?scene=lake&time=21:30&weather=clear&angler=boat
 ```
 
 Available settings: `scene`, `weather` (clear, cloudy, rain, storm, snow, fog), `season`, `time` (`HH:MM` or `live`), `speed`, `scale`, `auto`, `hud`, `hide` and `show` (object names, comma separated), plus the options of the scene.

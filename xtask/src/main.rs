@@ -49,7 +49,7 @@ fn web() -> io::Result<()> {
     for file in files {
         fs::copy(&file, dist.join(file.file_name().unwrap()))?;
     }
-    println!("dist/ is ready: serve it with any static server, e.g. python -m http.server -d dist");
+    println!("dist/ is ready: serve it with any static server, e.g. npx serve dist");
     Ok(())
 }
 
