@@ -1,6 +1,6 @@
 {
   "name": "@kostad/chillsaver",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Animated pixel-art screensaver for the browser, built to be served as it is",
   "keywords": [
     "screensaver",
