@@ -1,0 +1,11 @@
+[package]
+name = "chillsaver"
+description = "Animated pixel-art screensaver for the terminal"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+chillsaver-core = { path = "../core" }
+crossterm = "0.29"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
