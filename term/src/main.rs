@@ -6,7 +6,9 @@ use crossterm::event::{
 };
 use crossterm::{cursor, execute, terminal};
 use std::io::{self, Write};
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
+use std::{env, fs};
 
 const HELP: &str = "chillsaver - animated pixel-art screensaver
 
@@ -21,6 +23,7 @@ USAGE: chillsaver [options]
   --list              print every scene with its objects and options
   --fps <n>           frames per second (default 30)
   --manual            do not rotate weather and scenes automatically
+  --reset             forget what was kept from the last run and start fresh
   --saver             exit on any key
   --256               force 256-color output
   --truecolor         force 24-bit color output
@@ -39,11 +42,14 @@ KEYS
   space           pause time   + -  speed           h  pin hud
   m               ascii mode   z x  scale down/up
   c v b g j k u i o  cycle the options of a scene (shift goes back)
-  q / esc         quit";
+  q / esc         quit
+
+What you change is kept for the next run, the options above still win over it.";
 
 struct Options {
     sets: Vec<(String, String)>,
     list: bool,
+    reset: bool,
     fps: f32,
     saver: bool,
     truecolor: bool,
@@ -53,11 +59,12 @@ fn parse_arguments() -> Result<Options, String> {
     let mut options = Options {
         sets: Vec::new(),
         list: false,
+        reset: false,
         fps: 30.0,
         saver: false,
         truecolor: detect_truecolor(),
     };
-    let mut arguments = std::env::args().skip(1);
+    let mut arguments = env::args().skip(1);
     while let Some(argument) = arguments.next() {
         let mut next_value = || arguments.next().ok_or(format!("{argument} needs a value"));
         match argument.as_str() {
@@ -73,6 +80,7 @@ fn parse_arguments() -> Result<Options, String> {
                 options.sets.push((key.to_string(), value.to_string()));
             }
             "--list" => options.list = true,
+            "--reset" => options.reset = true,
             "--fps" => options.fps = next_value()?.parse::<f32>().map_err(|_| "bad --fps")?.clamp(1.0, 120.0),
             "--manual" => options.sets.push(("auto".to_string(), "off".to_string())),
             "--saver" => options.saver = true,
@@ -87,7 +95,7 @@ fn parse_arguments() -> Result<Options, String> {
 }
 
 fn detect_truecolor() -> bool {
-    let variable = |name: &str| std::env::var(name).unwrap_or_default();
+    let variable = |name: &str| env::var(name).unwrap_or_default();
     cfg!(windows)
         || matches!(variable("COLORTERM").as_str(), "truecolor" | "24bit")
         || matches!(variable("TERM_PROGRAM").as_str(), "iTerm.app" | "WezTerm" | "vscode")
@@ -123,6 +131,48 @@ fn main() {
     }
 }
 
+// * what was chosen, kept in a file between runs; a file that cannot be read or written is done without
+struct Keep {
+    file: Option<PathBuf>,
+    kept: String,
+}
+
+impl Keep {
+    // * %APPDATA%\chillsaver\settings.txt on Windows, ~/.config/chillsaver/settings.txt elsewhere
+    fn open(reset: bool) -> Keep {
+        let folder = if cfg!(windows) {
+            env::var_os("APPDATA").map(PathBuf::from)
+        } else {
+            env::var_os("XDG_CONFIG_HOME")
+                .filter(|folder| !folder.is_empty())
+                .map(PathBuf::from)
+                .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
+        };
+        let file = folder.map(|folder| folder.join("chillsaver").join("settings.txt"));
+        if reset && let Some(file) = &file {
+            _ = fs::remove_file(file);
+        }
+        let kept = file
+            .as_ref()
+            .and_then(|file| fs::read_to_string(file).ok())
+            .unwrap_or_default();
+        Keep { file, kept }
+    }
+
+    // * writes the file when something changed since it was last read or written
+    fn save(&mut self, app: &App) {
+        let text = app.settings();
+        if text == self.kept {
+            return;
+        }
+        if let Some(file) = &self.file {
+            _ = file.parent().map(fs::create_dir_all);
+            _ = fs::write(file, &text);
+        }
+        self.kept = text;
+    }
+}
+
 fn wall_clock(seed: u32) -> Now {
     let now = Local::now();
     Now {
@@ -138,6 +188,9 @@ fn run(options: Options) -> io::Result<()> {
         .elapsed()
         .map_or(0, |elapsed| elapsed.as_secs() as u32);
     app.sync(wall_clock(seed));
+    // what was kept comes back first, then the options have the last word
+    let mut keep = Keep::open(options.reset);
+    app.restore(&keep.kept);
     for (key, value) in &options.sets {
         app.set(key, value).map_err(io::Error::other)?;
     }
@@ -165,8 +218,13 @@ fn run(options: Options) -> io::Result<()> {
     let mut last = Instant::now();
     // * when the next frame is due; it moves on by a whole frame each time, so a wait that overran is made up
     let mut due = last;
-    loop {
+    let mut saved = last;
+    'frames: loop {
         let now = Instant::now();
+        if now - saved >= Duration::from_secs(1) {
+            keep.save(&app);
+            saved = now;
+        }
         app.sync(wall_clock(seed));
         app.tick((now - last).as_secs_f32().min(0.25));
         last = now;
@@ -187,7 +245,7 @@ fn run(options: Options) -> io::Result<()> {
                     let ctrl_c =
                         key_event.code == KeyCode::Char('c') && key_event.modifiers.contains(KeyModifiers::CONTROL);
                     if options.saver || ctrl_c || matches!(key_event.code, KeyCode::Char('q') | KeyCode::Esc) {
-                        return Ok(());
+                        break 'frames;
                     }
                     let key = match key_event.code {
                         KeyCode::Left => Some(Key::Left),
@@ -204,7 +262,7 @@ fn run(options: Options) -> io::Result<()> {
                 Event::Mouse(mouse) if matches!(mouse.kind, MouseEventKind::Down(_)) => {
                     // everything in the controls can be clicked, "q quit" included
                     if app.click(mouse.column as i32, mouse.row as i32) == Some(Key::Char('q')) {
-                        return Ok(());
+                        break 'frames;
                     }
                 }
                 Event::Resize(width, height) => {
@@ -215,6 +273,8 @@ fn run(options: Options) -> io::Result<()> {
             }
         }
     }
+    keep.save(&app);
+    Ok(())
 }
 
 // * only cells that changed since the last frame are sent

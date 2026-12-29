@@ -51,6 +51,19 @@ jobs:
       title: '✅ Build artifacts'
       size-table: files
       footer: |
-        ## 🧪 Try it
+        ## 🔎 PR preview
 
-        Unzip the artifact and serve the folder with any static server, for example `npx serve`.
+        **[Chillsaver for this branch](https://kostad02.github.io/chillsaver/pr-preview/pr-${{ github.event.pull_request.number }}/)**
+
+        Rebuilt on every push, removed when the PR closes.
+
+  pages:
+    needs: [format, test, build]
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: KostaD02/ci/.github/workflows/pages-preview.yml@v1
+    with:
+      name: Pages
+      run: pnpm run build
+      folder: dist

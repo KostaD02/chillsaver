@@ -3,8 +3,15 @@ use chillsaver_core::{App, Key, Now};
 use std::sync::Mutex;
 
 static APP: Mutex<Option<App>> = Mutex::new(None);
-// * the page writes "key=value" here, then calls set(length)
-static SCRATCH: Mutex<[u8; 256]> = Mutex::new([0; 256]);
+// * the page writes text here, then calls set(length) or restore(length)
+static SCRATCH: Mutex<[u8; 4096]> = Mutex::new([0; 4096]);
+// * the last answer of settings(), for the page to read
+static SETTINGS: Mutex<String> = Mutex::new(String::new());
+
+fn scratch(length: u32) -> String {
+    let bytes = SCRATCH.lock().unwrap();
+    String::from_utf8_lossy(&bytes[..(length as usize).min(bytes.len())]).into_owned()
+}
 
 fn with<R>(action: impl FnOnce(&mut App) -> R) -> Option<R> {
     APP.lock().ok()?.as_mut().map(action)
@@ -50,6 +57,12 @@ pub extern "C" fn set_pixel_base(width: i32, height: i32) {
     with(|app| app.pixel_base = Some((width, height)));
 }
 
+// * empty cells around the controls: columns at each side, rows above and below
+#[unsafe(no_mangle)]
+pub extern "C" fn set_padding(columns: i32, rows: i32) {
+    with(|app| app.padding = (columns.clamp(0, 8), rows.clamp(0, 8)));
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn pixels_pointer() -> *const u8 {
     with(|app| app.canvas.as_bytes().as_ptr()).unwrap_or(std::ptr::null())
@@ -77,12 +90,32 @@ pub extern "C" fn scratch_pointer() -> *mut u8 {
 
 #[unsafe(no_mangle)]
 pub extern "C" fn set(length: u32) -> i32 {
-    let bytes = *SCRATCH.lock().unwrap();
-    let text = String::from_utf8_lossy(&bytes[..(length as usize).min(bytes.len())]);
+    let text = scratch(length);
     let Some((key, value)) = text.split_once('=') else {
         return 0;
     };
     with(|app| app.set(key, value).is_ok() as i32).unwrap_or(0)
+}
+
+// * what there is to keep for the next visit: writes it down and returns its length; settings_pointer says where
+#[unsafe(no_mangle)]
+pub extern "C" fn settings() -> u32 {
+    let text = with(|app| app.settings()).unwrap_or_default();
+    let length = text.len() as u32;
+    *SETTINGS.lock().unwrap() = text;
+    length
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn settings_pointer() -> *const u8 {
+    SETTINGS.lock().unwrap().as_ptr()
+}
+
+// * takes back what settings() gave on an earlier visit, written to the scratch
+#[unsafe(no_mangle)]
+pub extern "C" fn restore(length: u32) {
+    let text = scratch(length);
+    with(|app| app.restore(&text));
 }
 
 #[unsafe(no_mangle)]
