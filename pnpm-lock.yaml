@@ -179,8 +179,8 @@ importers:
         specifier: ^17.0.8
         version: 17.7.1
       prettier:
-        specifier: ~3.8.3
-        version: 3.8.5
+        specifier: ~3.10.3
+        version: 3.10.3
 
 packages:
 
@@ -428,8 +428,8 @@ packages:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
 
-  prettier@3.8.5:
-    resolution: {integrity: sha512-zxcTTCedNGJM4R8sj/Cq/F0W/c4iE0afWBcBwMTRtw4WHYP9TWkYjdiH3npPRUYsXQCPR0hTU9yjovOu+E6EQA==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -745,7 +745,7 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  prettier@3.8.5: {}
+  prettier@3.10.3: {}
 
   require-from-string@2.0.2: {}
 
