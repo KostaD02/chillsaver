@@ -1,0 +1,5 @@
+[alias]
+# builds the page into dist/, ready to be served or hosted as it is
+web = "run -q -p xtask -- web"
+# prints a fingerprint of the picture in many settings; compare two runs to see that a change kept it the same
+pictures = "run -q --release -p xtask -- pictures"
