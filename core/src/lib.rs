@@ -2,6 +2,7 @@
 pub mod canvas;
 pub mod env;
 pub mod frame;
+pub mod kit;
 pub mod util;
 
 pub use env::{Env, Season, Weather};
