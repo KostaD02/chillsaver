@@ -1,5 +1,9 @@
 // * the engine behind both front ends
 pub mod canvas;
+pub mod env;
+pub mod frame;
 pub mod util;
 
+pub use env::{Env, Season, Weather};
+pub use frame::{Cell, Frame, glyph_char};
 pub use util::Rgb;
